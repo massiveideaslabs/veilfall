@@ -1,0 +1,66 @@
+{
+  "purpose": "Synthetic seller/buyers and no-value RougeChain testnet tokens; not production trading",
+  "network": "rougechain-devnet-1",
+  "contract": "7a646a240ff8381635d693205b1fd9933a16dc3a",
+  "codeHash": "da332a2c826173f11bda70081309931ac3848c3b5a460abdcd0ea7e9fb828dc8",
+  "seller": "rouge10a8c5zk7sv84xm7zdsypnfmpdt3xyvdcp6zugz3gr88utvzvz4wqhd9ygm",
+  "buyer": "rouge1pg6wp5wu0zh2wh45s8cgurwf0gwy0w9jfx3wnaws5v8xac8s6vkstxt2kn",
+  "challenger": "rouge19flaxw0rpmyz90xzrp02a56wy7jx689rhvm6jf0ajgmck6xzsyasnay0jd",
+  "startedAt": "2026-11-19T05:15:30.882Z",
+  "checks": [],
+  "success": false,
+  "blocked": true,
+  "blockedStage": "native-nft-deposit",
+  "error": "POST /v2/nft/transfer failed: 403  {\"error\":\"you do not own this NFT\",\"success\":false}",
+  "finishedAt": "2026-11-19T05:15:32.769Z",
+  "collection": "col:389d22319506c832:VFR",
+  "tokenId": 5,
+  "owner": "rouge10a8c5zk7sv84xm7zdsypnfmpdt3xyvdcp6zugz3gr88utvzvz4wqhd9ygm",
+  "expectedSignerAddress": "rouge10a8c5zk7sv84xm7zdsypnfmpdt3xyvdcp6zugz3gr88utvzvz4wqhd9ygm",
+  "signerPublicKeySha256": "6e950bf724d1348167c8c613af6ab9dfcf5d987fbc5794675a72365c6e6c3272",
+  "info": {
+    "collection": "col:389d22319506c832:VFR",
+    "completedSales": 0,
+    "feeBps": 500,
+    "feeRounding": "ceil",
+    "fees": "0",
+    "game": "Veilfall",
+    "maxListings": 100000,
+    "maxPrice": 1000000000000,
+    "minPrice": 1000,
+    "network": "rougechain-devnet-1",
+    "sales": 0,
+    "schema": 1,
+    "totalFeeQuanta": "0",
+    "totalListings": 2,
+    "totalVolumeQuanta": "0",
+    "treasury": "rouge166p0jlgnc5jy3fmpklxpeelsm80ksewxd0q5ra4e4p4hdass7ewqed093y",
+    "volume": "0"
+  },
+  "contractNftOwnerResponse": {
+    "nfts": []
+  },
+  "contractBalance": {
+    "success": true,
+    "balance": 0,
+    "token_balances": {},
+    "lp_balances": {},
+    "balance_quanta": "0",
+    "token_balances_raw": {}
+  },
+  "finalizedHeight": 1526,
+  "steps": {
+    "mint-sale": {
+      "txId": "9f96b919b705dad2aac4fbd5ef7eac834d5049dd709683235ed120e6831f497e"
+    },
+    "mint-cancel": {
+      "txId": "d45fb2bc7b2229c3d2fa29f93eab8abdea9e6af7afa3703c8607a89ac32db00f"
+    },
+    "reserve-sale": {
+      "txId": "957aef5dd8b0edb49ccf1ffbaebd8abcabaeb523e9c5565105d2410a279f65ee",
+      "method": "reserve_listing",
+      "gasLimit": 2738283,
+      "feeXrge": 2.738283
+    }
+  }
+}

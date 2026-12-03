@@ -1,0 +1,50 @@
+--- a/core/daemon/src/main.rs
++++ b/core/daemon/src/main.rs
+@@ -7176,6 +7176,7 @@
+     // V2 binding: the ONLY constructor for signed-payload txs (crate::v2_binding).
+     let tx = match crate::v2_binding::build_v2_tx("nft_transfer", body.public_key.clone(), chrono::Utc::now().timestamp_millis() as u64, &body.payload, body.signature.clone(), signed_payload) { Ok(t) => t, Err(e) => return Err((StatusCode::BAD_REQUEST, Json(serde_json::json!({ "success": false, "error": e })))) };
+ 
++    let tx_id = quantum_vault_types::compute_single_tx_hash(&tx);
+     let tx_clone = tx.clone();
+     state.node.add_tx_to_mempool_verified(tx)
+         .map_err(|e| (StatusCode::BAD_REQUEST, Json(serde_json::json!({"success": false, "error": e}))))?;
+@@ -7184,6 +7185,7 @@
+ 
+     Ok(Json(serde_json::json!({
+         "success": true,
++        "txId": tx_id,
+         "message": "NFT transfer submitted"
+     })))
+ }
+@@ -7218,6 +7220,7 @@
+     // V2 binding: the ONLY constructor for signed-payload txs (crate::v2_binding).
+     let tx = match crate::v2_binding::build_v2_tx("nft_burn", body.public_key.clone(), chrono::Utc::now().timestamp_millis() as u64, &body.payload, body.signature.clone(), signed_payload) { Ok(t) => t, Err(e) => return Err((StatusCode::BAD_REQUEST, Json(serde_json::json!({ "success": false, "error": e })))) };
+ 
++    let tx_id = quantum_vault_types::compute_single_tx_hash(&tx);
+     let tx_clone = tx.clone();
+     state.node.add_tx_to_mempool_verified(tx)
+         .map_err(|e| (StatusCode::BAD_REQUEST, Json(serde_json::json!({"success": false, "error": e}))))?;
+@@ -7226,6 +7229,7 @@
+ 
+     Ok(Json(serde_json::json!({
+         "success": true,
++        "txId": tx_id,
+         "message": "NFT burn submitted"
+     })))
+ }
+@@ -7261,6 +7265,7 @@
+     // V2 binding: the ONLY constructor for signed-payload txs (crate::v2_binding).
+     let tx = match crate::v2_binding::build_v2_tx("nft_lock", body.public_key.clone(), chrono::Utc::now().timestamp_millis() as u64, &body.payload, body.signature.clone(), signed_payload) { Ok(t) => t, Err(e) => return Err((StatusCode::BAD_REQUEST, Json(serde_json::json!({ "success": false, "error": e })))) };
+ 
++    let tx_id = quantum_vault_types::compute_single_tx_hash(&tx);
+     let tx_clone = tx.clone();
+     state.node.add_tx_to_mempool_verified(tx)
+         .map_err(|e| (StatusCode::BAD_REQUEST, Json(serde_json::json!({"success": false, "error": e}))))?;
+@@ -7269,6 +7274,7 @@
+ 
+     Ok(Json(serde_json::json!({
+         "success": true,
++        "txId": tx_id,
+         "message": "NFT lock toggled"
+     })))
+ }

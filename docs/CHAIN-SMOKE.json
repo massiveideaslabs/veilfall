@@ -1,0 +1,37 @@
+{
+  "purpose": "Isolated API harness with synthetic resources, no production account or monetary value",
+  "network": "rougechain-devnet-1",
+  "contract": "389d22319506c8323dc68ad87d5320fca07e8059",
+  "playerAddress": "rouge1ajxcxqhu5p8c49sjcxreul0vzn8f40m4ra6xlv52wqvv4cp6ukmq2yc3nk",
+  "startedAt": "2026-11-19T04:42:26.261Z",
+  "steps": [
+    {
+      "step": "persistent-account",
+      "success": true
+    },
+    {
+      "step": "real-ML-DSA-wallet-link-and-single-use-challenge",
+      "success": true
+    },
+    {
+      "step": "server-craft-native-NFT-mint-replay-encumbrance-and-equipment",
+      "success": true,
+      "jobId": "1790839c763724744346fdba3d686621156e57c333527c300a56bc01c451aeb9",
+      "txId": "f7bec0234da9d3c31b75a4008bc29c25ec292fc571550ae2b5b4f0e0ba6c5a59",
+      "itemId": "riftblade-2"
+    },
+    {
+      "step": "character-skills-quests-checkpoint",
+      "success": true,
+      "jobId": "2a7a3c20f8f4dbc9368a83ef3a990b89f392341bd0d3027d4d18f854bd249c08",
+      "txId": "552cf4f6ffa909f513ed780c13bd7712088878d6316a955b529af1c652587f98"
+    },
+    {
+      "step": "API-status-verified",
+      "success": true,
+      "finalizedHeight": 1512
+    }
+  ],
+  "finishedAt": "2026-11-19T04:42:33.648Z",
+  "success": true
+}

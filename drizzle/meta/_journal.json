@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1795062677796,
+      "tag": "0000_mean_master_mold",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1795064565565,
+      "tag": "0001_daily_blizzard",
+      "breakpoints": true
+    }
+  ]
+}

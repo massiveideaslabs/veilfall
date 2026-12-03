@@ -1,0 +1,88 @@
+{
+  "network": "rougechain-devnet-1",
+  "fixture": false,
+  "collection": "col:389d22319506c832:VFR",
+  "treasury": "rouge166p0jlgnc5jy3fmpklxpeelsm80ksewxd0q5ra4e4p4hdass7ewqed093y",
+  "feeBps": 0,
+  "minPrice": 1000,
+  "maxPrice": 1000000000000,
+  "codeHash": "213d549e6a6fe2481e357676651fab587d650ed764de669fd047499e1f5c04b0",
+  "wasmBytes": 29116,
+  "imports": [
+    {
+      "module": "env",
+      "name": "host_get_attached_amount",
+      "kind": "function"
+    },
+    {
+      "module": "env",
+      "name": "host_get_self_addr",
+      "kind": "function"
+    },
+    {
+      "module": "env",
+      "name": "host_get_block_time",
+      "kind": "function"
+    },
+    {
+      "module": "env",
+      "name": "host_storage_write",
+      "kind": "function"
+    },
+    {
+      "module": "env",
+      "name": "host_transfer",
+      "kind": "function"
+    },
+    {
+      "module": "env",
+      "name": "host_pqc_pubkey_to_address",
+      "kind": "function"
+    },
+    {
+      "module": "env",
+      "name": "host_set_return",
+      "kind": "function"
+    },
+    {
+      "module": "env",
+      "name": "host_storage_read",
+      "kind": "function"
+    },
+    {
+      "module": "env",
+      "name": "host_read_args",
+      "kind": "function"
+    },
+    {
+      "module": "env",
+      "name": "host_nft_transfer",
+      "kind": "function"
+    },
+    {
+      "module": "env",
+      "name": "host_nft_owner",
+      "kind": "function"
+    },
+    {
+      "module": "env",
+      "name": "host_get_caller",
+      "kind": "function"
+    },
+    {
+      "module": "env",
+      "name": "host_emit_event",
+      "kind": "function"
+    },
+    {
+      "module": "env",
+      "name": "host_get_attached_symbol",
+      "kind": "function"
+    },
+    {
+      "module": "env",
+      "name": "host_get_args_len",
+      "kind": "function"
+    }
+  ]
+}

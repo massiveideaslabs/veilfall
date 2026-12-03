@@ -1,0 +1,46 @@
+{
+  "purpose": "Isolated synthetic gameplay fixture and no-value RougeChain testnet API marketplace exercise",
+  "network": "rougechain-devnet-1",
+  "contract": "7a646a240ff8381635d693205b1fd9933a16dc3a",
+  "startedAt": "2026-11-19T05:13:59.251Z",
+  "steps": [
+    {
+      "step": "two-persistent-accounts-and-real-wallet-links",
+      "success": true,
+      "seller": "rouge1hrzq95gdvjjrfnhp8ugcxm9g5eemrpfgqrd5vdjnl40y4p0sqs0sekte2j",
+      "buyer": "rouge1qwccw33xu5ah7h2sawtvr37rjtv4gsfxc6fkqtq2q22crmwrkvssvxxk0h"
+    },
+    {
+      "step": "authoritative-synthetic-craft-and-native-NFT",
+      "success": true,
+      "tokenId": 7,
+      "mintTx": "c93667728b4f06be30fa2707db2225ee630996d8222923d85070f3b1fcf1d818"
+    },
+    {
+      "step": "wallet-authorized-reservation",
+      "success": true,
+      "listingId": "7b0ddaa78656bddf9e9853380dc600916625c2b17d8793887dbd2f02964047aa",
+      "txId": "c97f6c93cabdf0f6bdde71844a0acb411ca4b660be0d000653492ae94ad81e2f"
+    },
+    {
+      "step": "live-wallet-NFT-import-and-discovery",
+      "success": true,
+      "item": {
+        "itemId": "riftblade-2",
+        "tokenId": 7,
+        "collection": "col:389d22319506c832:VFR",
+        "templateId": "riftblade",
+        "name": "Riftforged Edge",
+        "verifiedHeight": 1526,
+        "alreadyImported": false
+      },
+      "holdingCount": 1,
+      "tradingEnabled": false
+    }
+  ],
+  "success": false,
+  "blocked": true,
+  "blockedAt": "native NFT escrow deposit",
+  "blockedReason": "RougeChain /v2/nft/transfer returned HTTP 403 for a wallet-owned canonical-address NFT. No escrow deposit or purchase completed.",
+  "finishedAt": "2026-11-19T05:15:33.457Z"
+}

@@ -1,0 +1,110 @@
+diff --git a/core/daemon/src/main.rs b/core/daemon/src/main.rs
+index 8767f14..f73872b 100644
+--- a/core/daemon/src/main.rs
++++ b/core/daemon/src/main.rs
+@@ -7111,6 +7111,23 @@ async fn v2_nft_batch_mint(
+     })))
+ }
+ 
++/// REST admission must use the same activation-gated ownership rule as block execution.
++/// Call only after verify_signed_tx; the supplied signer must be its verified public key.
++fn v2_nft_owner_check(
++    owner: &str,
++    signer: &str,
++    tip: Result<u64, String>,
++) -> Result<(), (StatusCode, Json<serde_json::Value>)> {
++    let next_height = tip.ok().and_then(|h| h.checked_add(1)).ok_or_else(|| (
++        StatusCode::INTERNAL_SERVER_ERROR,
++        Json(serde_json::json!({"success": false, "error": "cannot determine NFT admission height"})),
++    ))?;
++    if !crate::node::nft_owner_matches(owner, signer, next_height) {
++        return Err((StatusCode::FORBIDDEN, Json(serde_json::json!({"success": false, "error": "you do not own this NFT"}))));
++    }
++    Ok(())
++}
++
+ async fn v2_nft_transfer(
+     State(state): State<AppState>,
+     Json(body): Json<SignedTransactionRequest>,
+@@ -7146,9 +7163,7 @@ async fn v2_nft_transfer(
+     // Ownership and lock check
+     match state.node.get_nft_token(collection_id, token_id) {
+         Ok(Some(token)) => {
+-            if token.owner != body.public_key {
+-                return Err((StatusCode::FORBIDDEN, Json(serde_json::json!({"success": false, "error": "you do not own this NFT"}))));
+-            }
++            v2_nft_owner_check(&token.owner, &body.public_key, state.node.get_tip_height())?;
+             if token.locked {
+                 return Err((StatusCode::BAD_REQUEST, Json(serde_json::json!({"success": false, "error": "NFT is locked"}))));
+             }
+@@ -7193,9 +7208,7 @@ async fn v2_nft_burn(
+     // Ownership check
+     match state.node.get_nft_token(collection_id, token_id) {
+         Ok(Some(token)) => {
+-            if token.owner != body.public_key {
+-                return Err((StatusCode::FORBIDDEN, Json(serde_json::json!({"success": false, "error": "you do not own this NFT"}))));
+-            }
++            v2_nft_owner_check(&token.owner, &body.public_key, state.node.get_tip_height())?;
+         }
+         _ => {
+             return Err((StatusCode::NOT_FOUND, Json(serde_json::json!({"success": false, "error": "NFT not found"}))));
+@@ -7238,9 +7251,7 @@ async fn v2_nft_lock(
+     // Ownership check
+     match state.node.get_nft_token(collection_id, token_id) {
+         Ok(Some(token)) => {
+-            if token.owner != body.public_key {
+-                return Err((StatusCode::FORBIDDEN, Json(serde_json::json!({"success": false, "error": "you do not own this NFT"}))));
+-            }
++            v2_nft_owner_check(&token.owner, &body.public_key, state.node.get_tip_height())?;
+         }
+         _ => {
+             return Err((StatusCode::NOT_FOUND, Json(serde_json::json!({"success": false, "error": "NFT not found"}))));
+@@ -11910,3 +11921,35 @@ mod chain_id_api_tests {
+         }
+     }
+ }
++
++#[cfg(test)]
++mod nft_rest_owner_tests {
++    use super::*;
++
++    // The helper is used by transfer, burn and lock admission after signature verification.
++    // Existing execution-level marketplace tests separately cover canonical-address transfers.
++    #[test]
++    fn nft_rest_owner_accepts_key_or_canonical_owner_at_the_execution_boundary() {
++        let owner = quantum_vault_crypto::pqc_keygen();
++        let outsider = quantum_vault_crypto::pqc_keygen();
++        let address = quantum_vault_crypto::pub_key_to_address(&owner.public_key_hex).unwrap();
++        crate::node::set_test_game_ready_2(Some(160));
++        assert!(v2_nft_owner_check(&owner.public_key_hex, &owner.public_key_hex, Ok(158)).is_ok());
++        assert_eq!(v2_nft_owner_check(&address, &owner.public_key_hex, Ok(158)).unwrap_err().0, StatusCode::FORBIDDEN);
++        // tip 159 admits into block 160, the same activation boundary as block execution.
++        assert!(v2_nft_owner_check(&address, &owner.public_key_hex, Ok(159)).is_ok());
++        assert!(v2_nft_owner_check(&address, &owner.public_key_hex, Ok(160)).is_ok());
++        assert_eq!(v2_nft_owner_check(&address, &outsider.public_key_hex, Ok(160)).unwrap_err().0, StatusCode::FORBIDDEN);
++        assert_eq!(v2_nft_owner_check("7a646a240ff8381635d693205b1fd9933a16dc3a", &owner.public_key_hex, Ok(160)).unwrap_err().0, StatusCode::FORBIDDEN);
++        assert_eq!(v2_nft_owner_check("rouge1invalid", &owner.public_key_hex, Ok(160)).unwrap_err().0, StatusCode::FORBIDDEN);
++        crate::node::set_test_game_ready_2(None);
++        assert_eq!(v2_nft_owner_check(&address, &owner.public_key_hex, Ok(999999)).unwrap_err().0, StatusCode::FORBIDDEN);
++    }
++
++    #[test]
++    fn nft_rest_owner_fails_closed_when_admission_height_is_unavailable() {
++        let owner = quantum_vault_crypto::pqc_keygen();
++        assert_eq!(v2_nft_owner_check(&owner.public_key_hex, &owner.public_key_hex, Err("database unavailable".into())).unwrap_err().0, StatusCode::INTERNAL_SERVER_ERROR);
++        assert_eq!(v2_nft_owner_check(&owner.public_key_hex, &owner.public_key_hex, Ok(u64::MAX)).unwrap_err().0, StatusCode::INTERNAL_SERVER_ERROR);
++    }
++}
+diff --git a/core/daemon/src/node.rs b/core/daemon/src/node.rs
+index 04b7913..303a70d 100644
+--- a/core/daemon/src/node.rs
++++ b/core/daemon/src/node.rs
+@@ -604,7 +604,7 @@ const RETIREMENT_REPLAY_BASE_KEY: &[u8] = b"__validator_replay_base_at_retiremen
+ 
+ /// Owner check for NFT transactions: exact match, or (from GAME_READY 2) the same canonical
+ /// address — so a token a contract minted to a rouge1 address can be moved by its key's owner.
+-fn nft_owner_matches(owner: &str, signer: &str, height: u64) -> bool {
++pub(crate) fn nft_owner_matches(owner: &str, signer: &str, height: u64) -> bool {
+     owner == signer || (game_ready_2_active(height) && canon_addr(owner) == canon_addr(signer))
+ }
+ 
